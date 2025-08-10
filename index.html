@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日锻炼打卡</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+    h1 { text-align: center; }
+    .exercise-list, .daily-list { margin: 20px 0; padding: 10px; background: white; border-radius: 10px; }
+    .item { padding: 10px; margin: 5px 0; border-radius: 5px; cursor: pointer; }
+    .red { background: #ffcccc; }
+    .green { background: #ccffcc; }
+</style>
+</head>
+<body>
+
+<h1>每日锻炼打卡</h1>
+<div class="exercise-list">
+    <h2>总项目</h2>
+    <div id="allExercises"></div>
+</div>
+
+<div class="daily-list">
+    <h2>今日项目</h2>
+    <select id="exerciseSelect"></select>
+    <button onclick="addToday()">添加</button>
+    <div id="todayExercises"></div>
+</div>
+
+<script>
+const exercises = ["提缩耸","卧推","俯卧撑","卷腹","摆腿","仰卧起","三头肌","二头肌","深蹲","引体","侧身拉","侧卧腰桥","拉背","握力"];
+let allStatus = JSON.parse(localStorage.getItem('allStatus')) || Array(exercises.length).fill(false);
+let todayList = JSON.parse(localStorage.getItem('todayList')) || [];
+
+function renderAll() {
+    const container = document.getElementById('allExercises');
+    container.innerHTML = '';
+    exercises.forEach((name, i) => {
+        const div = document.createElement('div');
+        div.className = 'item ' + (allStatus[i] ? 'green' : 'red');
+        div.textContent = name;
+        container.appendChild(div);
+    });
+}
+
+function renderSelect() {
+    const select = document.getElementById('exerciseSelect');
+    select.innerHTML = '';
+    exercises.forEach((name, i) => {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = name;
+        select.appendChild(option);
+    });
+}
+
+function renderToday() {
+    const container = document.getElementById('todayExercises');
+    container.innerHTML = '';
+    todayList.forEach(i => {
+        const div = document.createElement('div');
+        div.className = 'item green';
+        div.textContent = exercises[i];
+        container.appendChild(div);
+    });
+}
+
+function addToday() {
+    const idx = parseInt(document.getElementById('exerciseSelect').value);
+    if (!todayList.includes(idx)) {
+        todayList.push(idx);
+        allStatus[idx] = true;
+        saveData();
+        renderAll();
+        renderToday();
+    }
+}
+
+function saveData() {
+    localStorage.setItem('allStatus', JSON.stringify(allStatus));
+    localStorage.setItem('todayList', JSON.stringify(todayList));
+}
+
+// 初始化
+renderAll();
+renderSelect();
+renderToday();
+</script>
+
+</body>
+</html>
